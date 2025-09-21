@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="styless.css">
+    <meta charset="UTF-8">
+    <title>Registro de Rifa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 0; }
+      .container { max-width: 400px; margin: 40px auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px #ccc; }
+      h2 { text-align: center; }
+      label { display: block; margin-top: 16px; }
+      input[type="text"], input[type="tel"] { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; }
+      button { margin-top: 20px; width: 100%; padding: 10px; background: #0078d4; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+      button:disabled { background: #aaa; }
+      #recibo { display: none; margin-top: 24px; text-align: center; background: #e6f7ff; padding: 16px; border-radius: 8px; }
+      .pago-opciones { margin-top: 16px; }
+      .pago-opciones label { display: inline-block; margin-right: 24px; }
+      .checkmark {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #0078d4;
+        border-radius: 4px;
+        position: relative;
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+      input[type="radio"] { display: none; }
+      input[type="radio"]:checked + .checkmark:after {
+        content: "✔";
+        position: absolute;
+        left: 2px;
+        top: -2px;
+        color: #0078d4;
+        font-size: 18px;
+      }
+      canvas { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+      <h2>Registro de Rifa</h2>
+      <form id="registroForm">
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" name="nombre" required>
+
+        <label for="telefono">Número de Teléfono:</label>
+        <input type="tel" id="telefono" name="telefono" required pattern="[0-9]{10,15}">
+
+        <label for="boleta">Número de Boleta:</label>
+        <input type="text" id="boleta" name="boleta" required>
+
+        <div class="pago-opciones">
+            <span>¿Realizó pago?</span>
+            <label>
+              <input type="radio" name="pago" value="Sí" required>
+              <span class="checkmark"></span> Sí
+            </label>
+            <label>
+              <input type="radio" name="pago" value="No">
+              <span class="checkmark"></span> No
+            </label>
+        </div>
+
+        <button type="submit">Generar Recibo</button>
+      </form>
+      <div id="recibo">
+        <h3>Recibo de Registro</h3>
+        <p id="reciboNombre"></p>
+        <p id="reciboTelefono"></p>
+        <p id="reciboBoleta"></p>
+        <p id="reciboPago"></p>
+        <p>Persona encargada: David Valderrama.</p>
+        <p>Contacto: 3209513384</p>
+   
+        <button id="descargarBtn">Descargar PNG</button>
+      </div>
+      <canvas id="reciboCanvas" width="350" height="220"></canvas>
+    </div>
+    <script>
+      const form = document.getElementById('registroForm');
+      const reciboDiv = document.getElementById('recibo');
+      const reciboNombre = document.getElementById('reciboNombre');
+      const reciboTelefono = document.getElementById('reciboTelefono');
+      const reciboBoleta = document.getElementById('reciboBoleta');
+      const reciboPago = document.getElementById('reciboPago');
+      const descargarBtn = document.getElementById('descargarBtn');
+      const canvas = document.getElementById('reciboCanvas');
+
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const nombre = form.nombre.value;
+        const telefono = form.telefono.value;
+        const boleta = form.boleta.value;
+        const pago = form.pago.value;
+
+        reciboNombre.textContent = "Nombre: " + nombre;
+        reciboTelefono.textContent = "Teléfono: " + telefono;
+        reciboBoleta.textContent = "Boleta: " + boleta;
+        reciboPago.textContent = "Realizó pago: " + pago;
+        reciboDiv.style.display = 'block';
+
+        // Dibujar recibo en canvas
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#e6f7ff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#0078d4";
+        ctx.font = "bold 18px Arial";
+        ctx.fillText("Recibo de Registro", 70, 40);
+        ctx.fillStyle = "#333";
+        ctx.font = "16px Arial";
+        ctx.fillText("Nombre: " + nombre, 20, 80);
+        ctx.fillText("Teléfono: " + telefono, 20, 110);
+        ctx.fillText("Boleta: " + boleta, 20, 140);
+        ctx.fillText("Realizó pago: " + pago, 20, 170);
+      });
+
+      descargarBtn.addEventListener('click', function() {
+        canvas.toBlob(function(blob) {
+            const link = document.createElement('a');
+            link.download = 'recibo.png';
+            link.href = URL.createObjectURL(blob);
+            link.click();
+            URL.revokeObjectURL(link.href);
+        });
+      });
+    </script>
+</body>
+</html>
